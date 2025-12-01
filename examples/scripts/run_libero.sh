@@ -26,7 +26,7 @@ python3 examples/launch_train_sim.py \
 --eval_interval 10000 \
 --log_interval 500 \
 --eval_episodes 10 \
---multi_grad_step 20 \
+--multi_grad_step 30 \
 --start_online_updates 500 \
 --resize_image 64 \
 --action_magnitude 1.0 \

@@ -99,6 +99,8 @@ class PixelSACLearner(Agent):
                  seed: int,
                  observations: Union[jnp.ndarray, DatasetDict],
                  actions: jnp.ndarray,
+                 env_action_dim: int = 7,
+                 pi0_action_dim: int = 32,
                  actor_lr: float = 3e-4,
                  critic_lr: float = 3e-4,
                  temp_lr: float = 3e-4,
@@ -140,6 +142,9 @@ class PixelSACLearner(Agent):
         self.discount = discount
         self.critic_reduction = critic_reduction
 
+        self.env_action_dim = env_action_dim
+        self.pi0_action_dim = pi0_action_dim
+
         rng = jax.random.PRNGKey(seed)
         rng, actor_key, critic_key, temp_key = jax.random.split(rng, 4)
 
@@ -162,7 +167,7 @@ class PixelSACLearner(Agent):
         elif encoder_type == 'resnet_18_v2':
             encoder_def = ResNetV2Encoder(stage_sizes=(2, 2, 2, 2), norm=encoder_norm)
         elif encoder_type == 'resnet_34_v2':
-            encoder_def = ResNetV2Encoder(stage_sizes=(3, 4, 6, 3), norm=encoder_norm)
+            encoder_def = ResNetV2Encoder(stage_sizes=(3, 4, 6, 3), norm="groupnorm")
         else:
             raise ValueError('encoder type not found!')
 
