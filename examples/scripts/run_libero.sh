@@ -2,7 +2,10 @@
 proj_name=DSRL_pi0_Libero
 device_id=0
 
-export DISPLAY=:0
+export EGL_PLATFORM=surfaceless
+export __EGL_VENDOR_LIBRARY_FILENAMES=/usr/fake/share/glvnd/egl_vendor.d/10_nvidia.json
+
+# export DISPLAY=:0
 export MUJOCO_GL=egl
 export PYOPENGL_PLATFORM=egl  
 export MUJOCO_EGL_DEVICE_ID=$device_id
@@ -11,6 +14,8 @@ export OPENPI_DATA_HOME=./openpi
 export EXP=./logs/$proj_name; 
 export CUDA_VISIBLE_DEVICES=$device_id
 export XLA_PYTHON_CLIENT_PREALLOCATE=false
+
+unset PIP_CONSTRAINT
 
 pip install mujoco==3.3.1
 
@@ -24,7 +29,7 @@ python3 examples/launch_train_sim.py \
 --seed 0 \
 --max_steps 500000  \
 --eval_interval 10000 \
---log_interval 500 \
+--log_interval 100 \
 --eval_episodes 10 \
 --multi_grad_step 20 \
 --start_online_updates 500 \

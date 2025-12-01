@@ -213,6 +213,18 @@ def collect_traj(variant, agent, env, i, agent_dp=None):
         qpos = obs_to_qpos(obs, variant)
 
         if variant.add_states:
+
+            request_data = obs_to_pi_zero_input(obs, variant)
+            # extract the feature from the pi0 VLM backbone and concat with the qpos as states
+            img_rep_pi0, _ = agent_dp.get_prefix_rep(request_data)
+            img_rep_pi0 = img_rep_pi0[:, -1, :] # (1, 2048)
+            qpos = np.concatenate([
+                obs["robot0_eef_pos"],
+                _quat2axisangle(obs["robot0_eef_quat"]),
+                obs["robot0_gripper_qpos"],
+                img_rep_pi0.flatten()
+            ])
+            
             obs_dict = {
                 'pixels': curr_image[np.newaxis, ..., np.newaxis],
                 'state': qpos[np.newaxis, ..., np.newaxis],
@@ -260,6 +272,16 @@ def collect_traj(variant, agent, env, i, agent_dp=None):
     # add last observation
     curr_image = obs_to_img(obs, variant)
     qpos = obs_to_qpos(obs, variant)
+    request_data = obs_to_pi_zero_input(obs, variant)
+    # extract the feature from the pi0 VLM backbone and concat with the qpos as states
+    img_rep_pi0, _ = agent_dp.get_prefix_rep(request_data)
+    img_rep_pi0 = img_rep_pi0[:, -1, :] # (1, 2048)
+    qpos = np.concatenate([
+        obs["robot0_eef_pos"],
+        _quat2axisangle(obs["robot0_eef_quat"]),
+        obs["robot0_gripper_qpos"],
+        img_rep_pi0.flatten()
+    ])
     obs_dict = {
         'pixels': curr_image[np.newaxis, ..., np.newaxis],
         'state': qpos[np.newaxis, ..., np.newaxis],

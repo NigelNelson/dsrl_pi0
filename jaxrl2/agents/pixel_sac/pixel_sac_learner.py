@@ -99,6 +99,8 @@ class PixelSACLearner(Agent):
                  seed: int,
                  observations: Union[jnp.ndarray, DatasetDict],
                  actions: jnp.ndarray,
+                 env_action_dim: int = 7,
+                 pi0_action_dim: int = 32,
                  actor_lr: float = 3e-4,
                  critic_lr: float = 3e-4,
                  temp_lr: float = 3e-4,
@@ -135,6 +137,8 @@ class PixelSACLearner(Agent):
 
         self.action_dim = np.prod(actions.shape[-2:])
         self.action_chunk_shape = actions.shape[-2:]
+        self.env_action_dim = env_action_dim
+        self.pi0_action_dim = pi0_action_dim
 
         self.tau = tau
         self.discount = discount
